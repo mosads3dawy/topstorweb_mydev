@@ -132,7 +132,8 @@ const Sidebar = ({ hasPriv }) => {
       subItems: menu.subItems.filter(subItem => {
         const label = subItem.label;
         if (label === 'Users' || label === 'Groups') return hasPriv('Box_Users');
-        if (label === 'Nodes') return hasPriv('Cluster');
+        // 'Error' is the privilege "Node Config.": the node configuration form is on the Nodes page
+        if (label === 'Nodes') return hasPriv('Cluster') || hasPriv('Error');
         if (label === 'Logs') return hasPriv('Logs');
         if (label === 'Service Performance') return hasPriv('Service_Charts');
         if (label === 'CIFS') return hasPriv('CIFS');

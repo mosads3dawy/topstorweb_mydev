@@ -205,7 +205,7 @@ function App() {
                     {view === 'partners' && hasPriv('Partners') && <QPartners />}
                     {view === 'sender' && hasPriv('Senders') && <QSender />}
                     {view === 'received' && hasPriv('Replication') && <QReceived />}
-                    {view === 'nodes' && hasPriv('Cluster') && <QNodes />}
+                    {view === 'nodes' && (hasPriv('Cluster') || hasPriv('Error')) && <QNodes />}
 
                     <footer className="px-4 pb-6 pt-2">
                         <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
