@@ -22,6 +22,13 @@ export const updateUserGroups = (name, groups) => {
     return api.post('api/v1/users/userchange', { name, groups, tenant: 'Cluster' });
 };
 
+// bulk add: a sheet in the format of the template (name, Password, Volpool, Volsize, HomeAddress, HomeSubnet, groups)
+export const uploadUsers = (file) => {
+    const data = new FormData();
+    data.append('file', file);
+    return api.post('api/v1/users/uploadUsers', data);
+};
+
 export const changePassword = (username, password) => {
     return api.post('api/v1/user/changepass', { username, password });
 };

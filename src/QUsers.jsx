@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { AlertCircle, KeyRound, X } from 'lucide-react';
-import { fetchUserList, fetchGroupList, addUser, deleteUser, updateUserGroups, changePassword, changeUserHome } from './api/users';
+import { fetchUserList, fetchGroupList, addUser, deleteUser, updateUserGroups, changePassword, changeUserHome, uploadUsers } from './api/users';
 import { fetchPoolsInfo } from './api/pools';
 import { fetchAllHostsInfo } from './api/nodes';
 import { fetchAllVolumesInfo } from './api/volumes';
@@ -204,6 +204,18 @@ const QUsers = () => {
     }, [users]);
     const creatingNames = Object.keys(creating);
 
+    // the server adds the users of the sheet in the background; its notifications say when it has started and finished
+    const handleImport = async (file) => {
+        try {
+            const res = await uploadUsers(file);
+            const why = res?.data?.error || (res?.data?.data ? '' : 'the server did not accept the file');
+            setError(why ? `The users file was not uploaded: ${why}.` : null);
+        } catch (err) {
+            console.error('Upload of the users file failed', err);
+            setError('The users file could not be uploaded: no answer from the server.');
+        }
+    };
+
     const handleDeleteUser = async (name) => {
         if (!window.confirm(`Are you sure you want to delete user ${name}?`)) return;
         try {
@@ -270,7 +282,7 @@ const QUsers = () => {
                             <div className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-gray-500">Loading users...</div>
                         ) : (
                             <>
-                                <AddUserForm pools={pools} groups={groups} users={[...users, ...creatingNames.map((name) => ({ name }))]} onAdd={handleAddUser}
+                                <AddUserForm pools={pools} groups={groups} users={[...users, ...creatingNames.map((name) => ({ name }))]} onAdd={handleAddUser} onImport={handleImport}
                                     usedAddresses={[...hostAddresses, ...users.map((u) => bareIp(u.HomeAddress || u.ipaddress || u.address || '')).filter((a) => /^\d/.test(a))]} />
                                 <UserList
                                     users={users.map((user) => (localEdits[user.name] ? { ...user, ...localEdits[user.name].fields } : user))}

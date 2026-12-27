@@ -15,9 +15,11 @@ import Input from './Common/Input';
 import Dropdown from './Common/Dropdown';
 import Panel from './Common/Panel';
 import { validateUserName, validatePassword } from '../utils/userRules';
+import templateUrl from '../assets/Template.xlsx?url';
 import { ipError } from './Common/NetFields';
 
-const AddUserForm = ({ pools, groups, users = [], usedAddresses = [], onAdd }) => {
+const AddUserForm = ({ pools, groups, users = [], usedAddresses = [], onAdd, onImport }) => {
+    const fileInput = React.useRef(null);
     const [formData, setFormData] = useState({
         Tenant: 'Cluster',
         User: '',
@@ -74,8 +76,20 @@ const AddUserForm = ({ pools, groups, users = [], usedAddresses = [], onAdd }) =
             footer={
                 <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
                     <div className="flex flex-wrap items-center gap-2">
+                        <input
+                            type="file"
+                            accept=".xlsx,.xls,.csv"
+                            className="hidden"
+                            ref={fileInput}
+                            onChange={(event) => {
+                                const file = event.target.files[0];
+                                event.target.value = '';   // the same file can be chosen again
+                                if (file) onImport(file);
+                            }}
+                        />
                         <button
                             type="button"
+                            onClick={() => fileInput.current.click()}
                             className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-brand-600"
                         >
                             <Upload size={15} />
@@ -83,8 +97,8 @@ const AddUserForm = ({ pools, groups, users = [], usedAddresses = [], onAdd }) =
                         </button>
                         <a
                             className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-brand-600"
-                            href="dist/Template.xlsx"
-                            download
+                            href={templateUrl}
+                            download="Template.xlsx"
                         >
                             <Download size={15} />
                             Download Template
