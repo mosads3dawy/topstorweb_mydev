@@ -19,6 +19,9 @@ const QUsers = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const firstLoadRef = useRef(true);
+    // accepted new users the server does not list yet: name -> time of the submit.  The backend makes the users one after
+    // the other (several seconds each), so several Add clicks in a row would otherwise show nothing for a long time.
+    const [creating, setCreating] = useState({});
     const pollTimer = useRef(null);
 
     const [passwordModal, setPasswordModal] = useState({
@@ -180,6 +183,7 @@ const QUsers = () => {
                 setError(`User ${userData.name} was not created: ${status.replace(/^rejected:\s*/, '')}.`);
             } else {
                 setError(null);
+                if (status === 'accepted') setCreating((prev) => ({ ...prev, [userData.name]: Date.now() }));
             }
             await loadData();
         } catch (err) {
@@ -187,6 +191,18 @@ const QUsers = () => {
             setError('The user could not be created: no answer from the server.');
         }
     };
+
+    // a pending row goes when the server lists the user; after 10 minutes it is given up and reported
+    useEffect(() => {
+        setCreating((prev) => {
+            const listed = new Set(users.map((u) => u.name));
+            const late = Object.keys(prev).filter((name) => !listed.has(name) && Date.now() - prev[name] > 600000);
+            const keep = Object.keys(prev).filter((name) => !listed.has(name) && !late.includes(name));
+            if (late.length) setError(`Not created after 10 minutes: ${late.join(', ')}. See System Logs.`);
+            return keep.length === Object.keys(prev).length ? prev : Object.fromEntries(keep.map((n) => [n, prev[n]]));
+        });
+    }, [users]);
+    const creatingNames = Object.keys(creating);
 
     const handleDeleteUser = async (name) => {
         if (!window.confirm(`Are you sure you want to delete user ${name}?`)) return;
@@ -254,11 +270,12 @@ const QUsers = () => {
                             <div className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-gray-500">Loading users...</div>
                         ) : (
                             <>
-                                <AddUserForm pools={pools} groups={groups} users={users} onAdd={handleAddUser}
+                                <AddUserForm pools={pools} groups={groups} users={[...users, ...creatingNames.map((name) => ({ name }))]} onAdd={handleAddUser}
                                     usedAddresses={[...hostAddresses, ...users.map((u) => bareIp(u.HomeAddress || u.ipaddress || u.address || '')).filter((a) => /^\d/.test(a))]} />
                                 <UserList
                                     users={users.map((user) => (localEdits[user.name] ? { ...user, ...localEdits[user.name].fields } : user))}
                                     groups={groups}
+                                    creating={creatingNames}
                                     onChangePassword={handleOpenPasswordModal}
                                     onSubmit={handleSubmitChanges}
                                     queueStatus={queueStatus}

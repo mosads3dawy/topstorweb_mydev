@@ -54,7 +54,7 @@ const columnWidths = (editing) => {
     return { name: 13, target: 12, address: 15, quota: 10, password: 7, actions: 6 };
 };
 
-const UserList = ({ users, groups, onChangePassword, onSubmit, queueStatus }) => {
+const UserList = ({ users, groups, creating = [], onChangePassword, onSubmit, queueStatus }) => {
     const [query, setQuery] = React.useState('');
     const { sort, toggle } = useSort();
     // the selected users (by name). Filter first, then "select all" selects what the filter shows.
@@ -277,6 +277,15 @@ const UserList = ({ users, groups, onChangePassword, onSubmit, queueStatus }) =>
                                 </td>
                             </tr>
                         )}
+                        {creating.map((name) => (
+                            <tr key={`creating-${name}`} className="bg-warning-50/40">
+                                <td className="w-8 px-2.5 py-1" />
+                                <td className="px-2.5 py-1">
+                                    <span className="block truncate text-sm font-medium text-gray-500">{name}</span>
+                                </td>
+                                <td colSpan="6" className="px-2.5 py-1 text-xs font-medium text-warning-700">Being created&hellip;</td>
+                            </tr>
+                        ))}
                     </tbody>
                 </table>
             </div>
