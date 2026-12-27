@@ -675,7 +675,7 @@ const RunningNodes = ({ hosts, allHosts, selectedHostName, onSelect, onRefresh }
                     </div>
 
                     {/* Config Form */}
-                    <div className="p-6" id="runninghosts">
+                    <div className="overflow-x-auto p-6" id="runninghosts">
                         <form onSubmit={handleSubmit} className="space-y-6 hostform">
 
                             {/* Node Name + Node Address + Data Ports + Cluster Address + Time Zone + NTP Server + DNS Server + Search + Gateway — one shared 3-column grid so every row's field widths line up */}

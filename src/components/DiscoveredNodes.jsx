@@ -166,7 +166,7 @@ const DiscoveredNodes = ({ hosts, allHosts, selectedHostName, onSelect, onDiscov
                     </div>
 
                     {/* Config Form */}
-                    <div className="p-6 animate-in fade-in slide-in-from-top-4 duration-500">
+                    <div className="overflow-x-auto p-6 animate-in fade-in slide-in-from-top-4 duration-500">
                         <form className='space-y-6 hostform'>
                             {/* Node Name */}
                             <div className="grid grid-cols-12 gap-6 items-center">
