@@ -17,11 +17,16 @@ export const isValidIPv4 = (value) => {
     return parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255);
 };
 
+export const isValidHostName = (value) => /^([A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?\.)*[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?\.?$/.test(value);
+
 /** '' when fine (or when the check does not apply), otherwise the message to show. */
 export const ipError = (value, { allowHost = false } = {}) => {
     const v = String(value ?? '').trim();
     if (v === '' || v === '_1') return '';
-    if (allowHost && !/^[0-9.]+$/.test(v)) return '';
+    if (allowHost && !/^[0-9.]+$/.test(v)) {
+        // QSD5.421 (QC 672 step 3): a name is checked too ('ntp..bad' used to be saved); the field may hold a list
+        return v.split(/[\s,]+/).filter(Boolean).every(isValidHostName) ? '' : 'Invalid name: use letters, digits and hyphens, separated by single dots';
+    }
     return isValidIPv4(v) ? '' : 'Invalid IP address: use xxx.xxx.xxx.xxx with each part from 0 to 255';
 };
 
