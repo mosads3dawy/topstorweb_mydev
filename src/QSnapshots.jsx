@@ -115,7 +115,11 @@ const QSnapshots = () => {
                 }
             }
 
-            await createSnapshot(payload);
+            const res = await createSnapshot(payload);
+            if (res?.data?.error === 'duplicatesnapshotname') {
+                setError(`This volume already has a snapshot named ${forms.Once.name}. Use another name.`);
+                return;
+            }
 
             // Success reset
             if (activeTab === 'Once') setForms(prev => ({ ...prev, Once: { name: '' } }));
